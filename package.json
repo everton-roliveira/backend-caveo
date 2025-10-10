@@ -1,0 +1,34 @@
+{
+  "name": "backend-caveo",
+  "version": "1.0.0",
+  "description": "Backend API construída com Node.js, KoaJS e TypeScript seguindo princípios de Arquitetura Hexagonal. A aplicação gerencia autenticação e autorização via AWS Cognito, utiliza PostgreSQL com TypeORM, e oferece um ambiente de desenvolvimento containerizado com Docker Compose. Inclui middleware de segurança baseado em JWT, controle de escopos (admin/usuário) e rotas protegidas para operações de autenticação e gestão de usuários.",
+  "keywords": [
+    "koa",
+    "typescript",
+    "aws-cognito",
+    "typeorm",
+    "postgresql",
+    "hexagonal-architecture",
+    "docker",
+    "backend",
+    "api"
+  ],
+  "author": "Seu Nome",
+  "license": "MIT",
+  "dependencies": {
+    "jsonwebtoken": "^9.0.2",
+    "koa": "^3.0.1",
+    "koa-bodyparser": "^4.4.1",
+    "koa-router": "^14.0.0"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/koa": "^3.0.0",
+    "@types/koa-bodyparser": "^4.3.12",
+    "@types/koa-router": "^7.4.8",
+    "@types/node": "^24.7.1",
+    "nodemon": "^3.1.10",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
