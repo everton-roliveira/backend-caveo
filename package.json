@@ -15,6 +15,11 @@
   ],
   "author": "Seu Nome",
   "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "dev": "ts-node src/main.ts"
+  },
   "dependencies": {
     "jsonwebtoken": "^9.0.2",
     "koa": "^3.0.1",
