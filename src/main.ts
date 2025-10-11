@@ -1,7 +1,6 @@
 
 if (typeof (globalThis as any).ReadableStream === 'undefined') {
   try {
-    // Node provides web streams in 'stream/web'
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { ReadableStream } = require('stream/web');
     (globalThis as any).ReadableStream = ReadableStream;

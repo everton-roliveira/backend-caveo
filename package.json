@@ -18,7 +18,13 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
-    "dev": "ts-node src/main.ts"
+    "dev": "ts-node src/main.ts",
+    "migrate:run": "node scripts/migrate-run.js",
+    "migrate:revert": "node scripts/migrate-revert.js",
+    "migrate:generate": "node scripts/migrate-generate.js",
+    "migrate:generate:helper": "node scripts/migrate-generate.js",
+    "lint": "eslint . --ext .ts",
+    "seed": "node dist/tools/seed.js || ts-node src/tools/seed.ts"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
