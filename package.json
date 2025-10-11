@@ -23,7 +23,7 @@
     "migrate:revert": "node scripts/migrate-revert.js",
     "migrate:generate": "node scripts/migrate-generate.js",
     "migrate:generate:helper": "node scripts/migrate-generate.js",
-    "lint": "eslint . --ext .ts",
+    "lint": "eslint 'src/**/*.{ts,js}' 'scripts/**/*.{ts,js}' --ext .ts",
     "seed": "node dist/tools/seed.js || ts-node src/tools/seed.ts"
   },
   "dependencies": {
@@ -42,7 +42,18 @@
     "@types/koa-bodyparser": "^4.3.12",
     "@types/koa-router": "^7.4.8",
     "@types/node": "^24.7.2",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "eslint": "^9.37.0",
+    "eslint-import-resolver-typescript": "^4.4.4",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-promise": "^7.2.1",
+    "eslint-plugin-security": "^3.0.1",
+    "eslint-plugin-unused-imports": "^4.2.0",
     "nodemon": "^3.1.10",
+    "prettier": "^3.6.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }
