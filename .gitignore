@@ -34,3 +34,6 @@ coverage/
 
 # Optional: Ignore declaration maps (if not needed)
 *.d.ts.map
+
+# IDE
+.vscode/
