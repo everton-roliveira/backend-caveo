@@ -24,7 +24,7 @@
     "migrate:generate": "node scripts/migrate-generate.js",
     "migrate:generate:helper": "node scripts/migrate-generate.js",
     "lint": "eslint 'src/**/*.{ts,js}' 'scripts/**/*.{ts,js}' --ext .ts",
-    "seed": "node dist/tools/seed.js || ts-node src/tools/seed.ts"
+    "seed": "ts-node src/tools/seed/index.ts"
   },
   "dependencies": {
     "dotenv": "^17.2.3",
