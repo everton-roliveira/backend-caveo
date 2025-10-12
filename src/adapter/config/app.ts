@@ -1,4 +1,4 @@
-import { createApp } from './koa-loader';
+import { createApp } from "./koa-loader";
 
 const app = createApp();
 

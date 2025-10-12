@@ -1,6 +1,6 @@
-import Koa from 'koa';
-import bodyParser from 'koa-bodyparser';
-import { registerRoutes } from '../rest/routes';
+import Koa from "koa";
+import bodyParser from "koa-bodyparser";
+import { registerRoutes } from "../rest/routes";
 
 export function createApp() {
   const app = new Koa();
