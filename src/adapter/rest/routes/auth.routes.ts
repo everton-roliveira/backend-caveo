@@ -24,4 +24,11 @@ export class AuthRoutes {
   routes() {
     return this.router.routes();
   }
+
+  /**
+   * Retorna a instância do Router (útil para registro centralizado e tipagem).
+   */
+  getRouter() {
+    return this.router;
+  }
 }

@@ -1,8 +1,11 @@
-import type Koa from 'koa';
-import authRoutes from './auth.routes';
-import userRoutes from './user.routes';
+import type Koa from "koa";
+import type Router from "koa-router";
 
-export function registerRoutes(app: Koa) {
-  app.use(authRoutes.routes());
-  app.use(userRoutes.routes());
+// Registra múltiplos routers no app Koa. Recebe um array de routers (cada um
+// expõe a função `routes()`). Mantém a função pequena para desacoplar o
+// loader da lista de routers.
+export function registerRoutes(app: Koa, routers: Router[]) {
+  routers.forEach((r) => {
+    app.use(r.routes());
+  });
 }
