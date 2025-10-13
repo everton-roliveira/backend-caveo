@@ -3,11 +3,14 @@ import bodyParser from "koa-bodyparser";
 import { registerRoutes } from "../rest/routes";
 import { routers } from './beans.routes';
 import MockAuth from "../rest/middlewares/mock-auth";
+import { httpExceptionMiddleware } from "../rest/middlewares/http-exception.middleware";
 
 export class KoaLoader {
   build() {
-    const app = new Koa();
-    app.use(bodyParser());
+  const app = new Koa();
+  app.use(bodyParser());
+  // middleware global de tratamento de exceções
+  app.use(httpExceptionMiddleware);
     // mock auth só em desenvolvimento
     if (process.env.NODE_ENV !== "production") {
       const m = new MockAuth();
