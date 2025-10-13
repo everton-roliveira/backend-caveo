@@ -10,14 +10,8 @@ export class AuthController {
   }
 
   async signIn(ctx: Context) {
-  const body = (ctx.request as any).body;
-  const { email, name } = body || {};
-    if (!email || !name) {
-      ctx.status = 400;
-      ctx.body = { error: 'email and name are required' };
-      return;
-    }
-
+    const dto = (ctx.state as any).dto || (ctx.request as any).body;
+    const { email, name } = dto || {};
     const user = await this.usecases.execute(name, email);
     // Em desenvolvimento retorno um token fictício (email como token)
     ctx.body = { user, token: email };
