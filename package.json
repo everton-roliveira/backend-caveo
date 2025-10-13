@@ -27,6 +27,8 @@
     "seed": "ts-node src/tools/seed/index.ts"
   },
   "dependencies": {
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
     "dotenv": "^17.2.3",
     "jsonwebtoken": "^9.0.2",
     "koa": "^3.0.1",
