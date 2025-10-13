@@ -6,5 +6,9 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   // Permitir console aqui (é o bootstrap da aplicação)
   // eslint-disable-next-line no-console
-  console.log(`Servidor rodando na porta ${PORT}`);
+  console.log("🚀 Rodando CAVEO")
+  console.log(`🧪 Rodando no modo: ${process.env.NODE_ENV || 'development'}`);
+  console.log("🧩 Entry Point: src/main.ts");
+  console.log(`📦 Servidor rodando em http://localhost:${PORT}`);
+  console.log("🚀 Servidor iniciado com sucesso!");
 });
