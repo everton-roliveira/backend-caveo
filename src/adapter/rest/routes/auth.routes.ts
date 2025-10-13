@@ -1,8 +1,9 @@
 import Router from "koa-router";
 import type { AuthController } from "../controllers/auth.controller";
+import type { RouteModule } from "./route.module";
 import { AuthMapperRest } from "../mapper/auth.mapper.rest";
 
-export class AuthRoutes {
+export class AuthRoutes implements RouteModule {
   private router: Router;
   private controller: AuthController;
 
@@ -25,9 +26,6 @@ export class AuthRoutes {
     return this.router.routes();
   }
 
-  /**
-   * Retorna a instância do Router (útil para registro centralizado e tipagem).
-   */
   getRouter() {
     return this.router;
   }
