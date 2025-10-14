@@ -14,7 +14,7 @@ export class UserCreateOrGetUseCase implements UserCreateOrGetUseCasePort {
     this.repo = repo;
     this.logger.setContext(UserCreateOrGetUseCase.name);
   }
-  
+
   async execute(name: string, email: string): Promise<UserModel> {
     this.logger.log(`execute chamado com email=${email}`);
     let user = await this.repo.findByEmail(email);
@@ -24,8 +24,9 @@ export class UserCreateOrGetUseCase implements UserCreateOrGetUseCasePort {
       return user;
     }
     const created = await this.repo.create({ email, name, role: UserRoleEnum.USER });
-  this.logger.log(`User criado: ${created.email}`);
+    this.logger.log(`User criado: ${created.email}`);
     this.logger.debug(`User criado: ${JSON.stringify(created)}`);
+    created.isCreatedNow = true;
     return created;
   }
 }

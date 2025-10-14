@@ -6,6 +6,7 @@ export interface UserModel {
   email: string;
   role: UserRole;
   isOnboarded?: boolean;
+  isCreatedNow?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
   deletedAt?: Date | null;
