@@ -1,9 +1,8 @@
-import UserEntity from '../entity/user.entity';
 import type { UserModel } from '../../../core/domain/user.model';
-import { UserMapperRepositoryPort } from './user.mapper.repository.port';
+import UserEntity from '../entity/user.entity';
 
-export class UserMapperRepository implements UserMapperRepositoryPort {
-  toDomain(e: UserEntity): UserModel {
+export class UserMapperRepository {
+  static toDomain(e: UserEntity): UserModel {
     return {
       id: e.id,
       name: e.name,
@@ -16,7 +15,7 @@ export class UserMapperRepository implements UserMapperRepositoryPort {
     };
   }
 
-  fromDomain(d: Partial<UserModel>): Partial<UserEntity> {
+  static fromDomain(d: Partial<UserModel>): Partial<UserEntity> {
     return {
       id: d.id as any,
       name: d.name as any,
