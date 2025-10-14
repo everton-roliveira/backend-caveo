@@ -23,15 +23,20 @@ export class UserRepositoryAdapter implements UserRepositoryPort {
     }
 
     async findByEmail(email: string) {
-        const r = await (await this.repo()).findOne({ where: { email } });
-        return r ? this.mapper.toDomain(r) : null;
+        const entity = await (await this.repo()).findOne({ where: { email } });
+        return entity ? this.mapper.toDomain(entity) : null;
     }
 
     async create(user: Partial<UserModel>) {
         const repo = await this.repo();
-        const ent = repo.create(this.mapper.fromDomain(user) as any);
-        const saved = await repo.save(ent as any);
+        const entity = repo.create(this.mapper.fromDomain(user) as any);
+        const saved = await repo.save(entity as any);
         return this.mapper.toDomain(saved as any);
+    }
+
+    async findById(id: string): Promise<UserModel | null> {
+        const entity = await (await this.repo()).findOne({ where: { id } });
+        return entity ? this.mapper.toDomain(entity) : null;
     }
 }
 
