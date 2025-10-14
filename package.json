@@ -19,6 +19,7 @@
     "build": "tsc",
     "start": "node dist/main.js",
     "dev": "ts-node src/main.ts",
+    "dev:hot": "nodemon --watch 'src' --ext ts,js,json --exec 'npx ts-node src/main.ts'",
     "migrate:run": "node scripts/migrate-run.js",
     "migrate:revert": "node scripts/migrate-revert.js",
     "migrate:generate": "node scripts/migrate-generate.js",

@@ -12,6 +12,7 @@ export class UserCreateOrGetUseCase implements UserCreateOrGetUseCasePort {
     private logger: LoggerPort
   ) {
     this.repo = repo;
+    this.logger = logger;
     this.logger.setContext(UserCreateOrGetUseCase.name);
   }
 
