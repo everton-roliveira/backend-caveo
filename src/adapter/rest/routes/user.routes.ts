@@ -5,6 +5,7 @@ import ValidateRequestMiddleware from '../middlewares/validate-request.middlewar
 import IdParamRequest from '../request/id.param.request';
 import EditAccountRequest from '../request/edit-account.request';
 import type { RouteModule } from './route.module';
+import { User } from '../../../core/domain/user.model';
 
 export class UserRoutes implements RouteModule {
   private router: Router;
@@ -30,6 +31,14 @@ export class UserRoutes implements RouteModule {
       await this.controller.editAccount(ctx);
       if (ctx.body && (ctx.body as any).user) {
         (ctx.body as any).user = AuthMapperRest.toUserResponse((ctx.body as any).user);
+      }
+    });
+
+    // GET /users
+    this.router.get('/', async (ctx) => {
+      await this.controller.getAllUsers(ctx);
+      if (ctx.body && Array.isArray(ctx.body)) {
+        ctx.body = ctx.body.map((user: User) => AuthMapperRest.toUserResponse(user));
       }
     });
   }

@@ -1,11 +1,13 @@
 import type { Context } from 'koa';
+import GetAllUsersUseCasePort from '../../../core/ports/inbound/usecase/get-all-users.usecase.port';
 import type GetUserByIdUseCasePort from '../../../core/ports/inbound/usecase/get-user-by-id.usecase.port';
 import type UpdateUserAccountUseCasePort from '../../../core/ports/inbound/usecase/update-user-account.usecase.port';
 
 export class UserController {
     constructor(
         private getUserByIdUseCase: GetUserByIdUseCasePort,
-        private updateUserAccountUseCase?: UpdateUserAccountUseCasePort,
+        private updateUserAccountUseCase: UpdateUserAccountUseCasePort,
+        private getAllUsersUseCase: GetAllUsersUseCasePort
     ) { }
 
     // obter id via params (GET /users/me/:id)
@@ -33,6 +35,12 @@ export class UserController {
         const updated = await this.updateUserAccountUseCase.execute(id, dto, callerIsAdmin);
         ctx.status = 200;
         ctx.body = { user: updated };
+    }
+
+    async getAllUsers(ctx: Context) {
+        const users = await this.getAllUsersUseCase.execute();
+        ctx.status = 200;
+        ctx.body = users;
     }
 }
 
