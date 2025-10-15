@@ -5,6 +5,7 @@ import { BaseDomainException } from '../../../core/error/exception/base-domain.e
 import { NotFoundException } from '../../../core/error/exception/not-found.exception';
 import { UnprocessableEntityException } from '../../../core/error/exception/unprocessable-entity.exception';
 import { InternalServerErrorException } from '../../../core/error/exception/internal-server-error.exception';
+import { ForbiddenException } from '../../../core/error/exception/forbidden.exception';
 
 // Classe middleware Koa para capturar exceções e transformar em resposta HTTP padrão
 export class HttpExceptionMiddleware {
@@ -59,6 +60,7 @@ export class HttpExceptionMiddleware {
   private getStatus(error: BaseDomainException): number {
     if (error instanceof NotFoundException) return 404;
     if (error instanceof UnprocessableEntityException) return 422;
+    if (error instanceof ForbiddenException) return 403;
     if (error instanceof InternalServerErrorException) return 500;
     // adicionar outros mapeamentos de erro aqui...
     return 400;
