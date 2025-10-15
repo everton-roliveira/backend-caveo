@@ -1,7 +1,7 @@
-import UserModel from '../../../domain/user.model';
+import { User } from '../../../domain/user.model';
 
 export interface GetUserByIdUseCasePort {
-  execute(id: string): Promise<UserModel | null>;
+  execute(id: string): Promise<User | null>;
 }
 
 export default GetUserByIdUseCasePort;
