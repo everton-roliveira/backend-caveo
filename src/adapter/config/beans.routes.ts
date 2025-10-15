@@ -3,7 +3,7 @@ import { AuthRoutes } from '../rest/routes/auth.routes';
 import { UserRoutes } from '../rest/routes/user.routes';
 
 const authRoutes = new AuthRoutes(authController);
-const userRoutes = new UserRoutes(userController as any);
+const userRoutes = new UserRoutes(userController);
 
 // Export individual router plus um array `routers` para facilitar o registro
 // centralizado.
@@ -11,4 +11,4 @@ const userRoutes = new UserRoutes(userController as any);
 // `registerRoutes` possa consumi-las diretamente em `/adapter/config/koa-loader.ts`.
 const routers = [authRoutes.getRouter(), userRoutes.getRouter()];
 
-export { authRoutes, routers };
+export { routers };
