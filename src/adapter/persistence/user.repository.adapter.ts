@@ -35,6 +35,15 @@ export class UserRepositoryAdapter implements UserRepositoryPort {
         const entity = await (await this.repo()).findOne({ where: { id } });
         return entity ? UserMapperRepository.toDomain(entity) : null;
     }
+
+    async update(id: string, patch: Partial<User>): Promise<User> {
+        const repo = await this.repo();
+        const entity = await repo.findOne({ where: { id } });
+        if (!entity) return null as any;
+        const updated = repo.merge(entity as any, UserMapperRepository.fromDomain(patch as any));
+        const saved = await repo.save(updated as any);
+        return UserMapperRepository.toDomain(saved as any);
+    }
 }
 
 export default UserRepositoryAdapter;
