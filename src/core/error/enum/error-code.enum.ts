@@ -9,6 +9,10 @@ export const ErrorCodes = {
     code: 'INVALID_INPUT',
     message: 'Invalid input data',
   },
+  NOT_PERMISSIONED: {
+    code: 'NOT_PERMISSIONED',
+    message: 'You do not have permission to perform this action',
+  },
   INTERNAL_ERROR: {
     code: 'INTERNAL_ERROR',
     message: 'Unexpected internal server error',

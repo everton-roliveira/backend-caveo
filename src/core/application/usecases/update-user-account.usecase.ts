@@ -1,0 +1,39 @@
+import type UserRepositoryPort from '../../ports/outbound/repository/user.repository.port';
+import type { LoggerPort } from '../../ports/outbound/logger/logger.port';
+import { NotFoundException } from '../../error/exception/not-found.exception';
+import { User } from '../../domain/user.model';
+import { ErrorCodes } from '../../error/enum/error-code.enum';
+
+export default class UpdateUserAccountUseCase {
+  constructor(
+    private readonly userRepository: UserRepositoryPort,
+    private readonly logger: LoggerPort,
+  ) {
+    this.userRepository = userRepository;
+    this.logger = logger;
+    this.logger.setContext(UpdateUserAccountUseCase.name);
+  }
+
+  async execute(id: string, patch: Partial<User>, callerIsAdmin = false) {
+    this.logger.debug(`Buscar usuario com id=${id}`);
+    const existing = await this.userRepository.findById(id);
+    if (!existing) {
+      this.logger.warn(`Usuario com id=${id} não encontrado`);
+      throw new NotFoundException(
+        ErrorCodes.USER_NOT_FOUND.code,
+        ErrorCodes.USER_NOT_FOUND.message,
+        [{
+          field: 'id',
+          value: id,
+          message: `User with id ${id} not found`,
+        }],
+      );
+    }
+
+    const user = new User(existing);
+    const updatedUser = user.update(patch, callerIsAdmin);
+
+    this.logger.log(`Updating user ${id}`);
+    return await this.userRepository.update(id, updatedUser);
+  }
+}
