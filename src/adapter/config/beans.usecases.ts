@@ -3,11 +3,13 @@ import UserCreateOrGetUseCase from '../../core/application/usecases/user-create-
 import { userRepositoryAdapter } from './beans.repositories';
 import { consoleLogger } from '../logger/console-logger.adapter';
 import GetUserByIdUseCase from '../../core/application/usecases/get-user-by-id.usecase';
+import UpdateUserAccountUseCase from '../../core/application/usecases/update-user-account.usecase';
 
 const userCreateOrGetUseCase = new UserCreateOrGetUseCase(userRepositoryAdapter as unknown as UserRepositoryPort, consoleLogger as any);
 const getUserByIdUseCase = new GetUserByIdUseCase(userRepositoryAdapter as unknown as UserRepositoryPort, consoleLogger as any);
+const updateUserAccountUseCase = new UpdateUserAccountUseCase(userRepositoryAdapter as unknown as UserRepositoryPort, consoleLogger as any);
 
-export { userCreateOrGetUseCase, getUserByIdUseCase };
+export { userCreateOrGetUseCase, getUserByIdUseCase, updateUserAccountUseCase };
 
 export default {
   userCreateOrGetUseCase,
