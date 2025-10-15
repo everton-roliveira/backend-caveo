@@ -1,6 +1,6 @@
 import type { DataSource } from 'typeorm';
 import UserEntity from './entity/user.entity';
-import type { UserModel } from '../../core/domain/user.model';
+import type { User } from '../../core/domain/user.model';
 import type UserRepositoryPort from '../../core/ports/outbound/repository/user.repository.port';
 import UserMapperRepository from './mapper/user.mapper.repository';
 
@@ -24,14 +24,14 @@ export class UserRepositoryAdapter implements UserRepositoryPort {
         return entity ? UserMapperRepository.toDomain(entity) : null;
     }
 
-    async create(user: Partial<UserModel>) {
+    async create(user: Partial<User>) {
         const repo = await this.repo();
         const entity = repo.create(UserMapperRepository.fromDomain(user) as any);
         const saved = await repo.save(entity as any);
         return UserMapperRepository.toDomain(saved as any);
     }
 
-    async findById(id: string): Promise<UserModel | null> {
+    async findById(id: string): Promise<User | null> {
         const entity = await (await this.repo()).findOne({ where: { id } });
         return entity ? UserMapperRepository.toDomain(entity) : null;
     }

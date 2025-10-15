@@ -1,8 +1,8 @@
-import type { UserModel } from '../../../core/domain/user.model';
+import { User } from '../../../core/domain/user.model';
 import type UserResponse from '../response/user.response';
 
 export class AuthMapperRest {
-  static toUserResponse(u: UserModel): UserResponse {
+  static toUserResponse(u: User): UserResponse {
     return {
       id: u.id,
       name: u.name,
