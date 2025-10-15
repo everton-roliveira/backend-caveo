@@ -1,5 +1,5 @@
-import UserModel from "../../../domain/user.model";
+import { User } from "../../../domain/user.model";
 
 export interface UserCreateOrGetUseCasePort {
-  execute(name: string, email: string): Promise<UserModel>;
+  execute(name: string, email: string): Promise<User>;
 }
