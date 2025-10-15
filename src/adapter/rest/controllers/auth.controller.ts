@@ -1,6 +1,6 @@
 import type { Context } from 'koa';
 import type { UserCreateOrGetUseCasePort } from '../../../core/ports/inbound/usecase/user-create-or-get.usecase.port';
-import UserModel from '../../../core/domain/user.model';
+import { User } from '../../../core/domain/user.model';
 
 export class AuthController {
     private usecases: UserCreateOrGetUseCasePort;
@@ -10,6 +10,7 @@ export class AuthController {
         this.usecases = usecases;
     }
 
+    // Loga ou cria usuario (POST /auth)
     async signIn(ctx: Context) {
         const dto = (ctx.state as any).dto || (ctx.request as any).body;
         const { email, name } = dto || {};
@@ -19,8 +20,8 @@ export class AuthController {
         ctx.body = { user, token: email };
     }
 
-    private setInformationCreatedNow(ctx: Context,  user: UserModel) {
-         // Ajusta status: 201 se criado agora, caso contrário 200
+    private setInformationCreatedNow(ctx: Context, user: User) {
+        // Ajusta status: 201 se criado agora, caso contrário 200
         const created = !!(user && user.isCreatedNow);
         ctx.status = created ? 201 : 200;
 

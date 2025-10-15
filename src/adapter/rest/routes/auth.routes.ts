@@ -15,6 +15,7 @@ export class AuthRoutes implements RouteModule {
     this.initializeRoutes();
   }
 
+  // POST /auth
   private initializeRoutes() {
     this.router.post("/", new ValidateRequestMiddleware().body(AuthSignInRequest), async (ctx) => {
       await this.controller.signIn(ctx);

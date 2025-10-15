@@ -3,6 +3,7 @@ import type { UserController } from '../controllers/user.controller';
 import { AuthMapperRest } from '../mapper/auth.mapper.rest';
 import ValidateRequestMiddleware from '../middlewares/validate-request.middleware';
 import IdParamRequest from '../request/id.param.request';
+import EditAccountRequest from '../request/edit-account.request';
 import type { RouteModule } from './route.module';
 
 export class UserRoutes implements RouteModule {
@@ -19,6 +20,14 @@ export class UserRoutes implements RouteModule {
     // GET /users/me/:id
     this.router.get('/me/:id', new ValidateRequestMiddleware().params(IdParamRequest), async (ctx) => {
       await this.controller.me(ctx);
+      if (ctx.body && (ctx.body as any).user) {
+        (ctx.body as any).user = AuthMapperRest.toUserResponse((ctx.body as any).user);
+      }
+    });
+
+    // PATCH /users/edit-account/:id
+    this.router.patch('/edit-account/:id', new ValidateRequestMiddleware().params(IdParamRequest), new ValidateRequestMiddleware().body(EditAccountRequest), async (ctx) => {
+      await this.controller.editAccount(ctx);
       if (ctx.body && (ctx.body as any).user) {
         (ctx.body as any).user = AuthMapperRest.toUserResponse((ctx.body as any).user);
       }
