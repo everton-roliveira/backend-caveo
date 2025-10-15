@@ -12,7 +12,7 @@ import { UserRoleEnum } from "./enum/user-role.enum";
 
 @Entity({ name: "users" })
 @Index(["email"], { unique: true })
-export class User {
+export class UserEntity {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
 
@@ -38,4 +38,4 @@ export class User {
   deletedAt?: Date | null;
 }
 
-export default User;
+export default UserEntity;
