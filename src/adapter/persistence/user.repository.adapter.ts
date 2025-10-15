@@ -44,6 +44,11 @@ export class UserRepositoryAdapter implements UserRepositoryPort {
         const saved = await repo.save(updated as any);
         return UserMapperRepository.toDomain(saved as any);
     }
+
+    async findAll(): Promise<User[]> {
+        const entities = await (await this.repo()).find();
+        return entities.map(UserMapperRepository.toDomain);
+    }
 }
 
 export default UserRepositoryAdapter;
