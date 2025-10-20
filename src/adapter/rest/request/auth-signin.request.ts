@@ -8,7 +8,7 @@ export class AuthSignInRequest {
     email: string;
 
     @IsNotEmpty({ message: 'name is required' })
-    @Length(2, 100, { message: 'name must be between 2 and 100 characters long' })
+    @Length(2, 255, { message: 'name must be between 2 and 255 characters long' })
     @ValidationTips({ isLength: 'Juan Miguel Alencar', isNotEmpty: 'Juan Miguel Alencar' })
     name: string;
 }
