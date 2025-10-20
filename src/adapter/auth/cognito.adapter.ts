@@ -4,7 +4,8 @@ import {
   AdminInitiateAuthCommandInput,
   AdminSetUserPasswordCommand,
   CognitoIdentityProviderClient,
-  AdminGetUserCommand
+  AdminGetUserCommand,
+  AdminAddUserToGroupCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import type { Auth } from '../../core/domain/auth.model';
 import type { CognitoPort } from '../../core/ports/outbound/auth/cognito.port';
@@ -46,6 +47,7 @@ export class CognitoAdapter implements CognitoPort {
       this.logger.log(`Usuário ${email} não existe no cognito, criando...`);
       await this.adminCreateUser(email, name);
       await this.setPermanentPassword(email, this.defaultPassword);
+      await this.addUserToDefaultGroup(email);
     }
     this.logger.log(`Usuário ${email} existe no cognito, autenticando...`);
     return this.adminSignIn(email, this.defaultPassword);
@@ -167,6 +169,27 @@ export class CognitoAdapter implements CognitoPort {
       .createHmac('sha256', clientSecret)
       .update(username + clientId)
       .digest('base64');
+  }
+
+  private async addUserToDefaultGroup(email: string): Promise<void> {
+    const groupName = process.env.COGNITO_DEFAULT_GROUP;
+    this.logger.log(`Adicionando usuário ${email} ao grupo padrão '${groupName}' no Cognito...`);
+    const cmd = new AdminAddUserToGroupCommand({
+      UserPoolId: this.userPoolId,
+      Username: email,
+      GroupName: groupName,
+    });
+    try {
+      await this.client.send(cmd);
+      this.logger.log(`Usuário ${email} adicionado ao grupo '${groupName}'.`);
+      this.logger.debug(`
+          { userPoolId: ${this.userPoolId},
+          username: ${email},
+          groupName: ${groupName} }`);
+    } catch (err: any) {
+      this.logger.error(`Falha ao adicionar usuário ${email} ao grupo '${groupName}': ${err?.name || ''} ${err?.message || ''}`);
+      throw new InternalServerErrorException(ErrorCodes.INTERNAL_ERROR.code, `Failed to add ${email} to group '${groupName}'`)
+    }
   }
 }
 

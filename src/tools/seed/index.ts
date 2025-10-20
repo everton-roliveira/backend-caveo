@@ -1,6 +1,6 @@
 import { initializeDataSource } from "../../adapter/config/data-source";
 import { UserRoleEnum } from "../../adapter/persistence/entity/enum/user-role.enum";
-import { User } from "../../adapter/persistence/entity/user.entity";
+import { UserEntity } from "../../adapter/persistence/entity/user.entity";
 
 async function run() {
   const ds = await initializeDataSource();
@@ -8,7 +8,7 @@ async function run() {
   const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@email.com";
   const adminName = process.env.SEED_ADMIN_NAME || "Admin User";
 
-  const userRepo = ds.getRepository(User);
+  const userRepo = ds.getRepository(UserEntity);
 
   const existing = await userRepo.findOne({ where: { email: adminEmail } });
   if (existing) {
@@ -21,7 +21,7 @@ async function run() {
     email: adminEmail,
     role: UserRoleEnum.ADMIN,
     isOnboarded: true,
-  } as Partial<User>);
+  } as Partial<UserEntity>);
 
   await userRepo.save(admin);
   console.log(`Created admin user: ${adminEmail}`);

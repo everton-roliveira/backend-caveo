@@ -1,7 +1,7 @@
 import GetAllUsersUseCase from '../../core/application/usecases/get-all-users.usecase';
 import GetUserByIdUseCase from '../../core/application/usecases/get-user-by-id.usecase';
 import UpdateUserAccountUseCase from '../../core/application/usecases/update-user-account.usecase';
-import UserCreateOrGetUseCase from '../../core/application/usecases/user-create.usecase';
+import UserCreateOrGetUseCase from '../../core/application/usecases/user-create-or-get.usecase';
 import AuthSignInOrRegisterUseCase from '../../core/application/usecases/auth-sign-in-or-register.usecase';
 import { consoleLogger } from '../logger/console-logger.adapter';
 import { userRepositoryAdapter } from './beans.repositories';
