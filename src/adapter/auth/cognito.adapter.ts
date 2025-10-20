@@ -1,0 +1,173 @@
+import {
+  AdminCreateUserCommand,
+  AdminInitiateAuthCommand,
+  AdminInitiateAuthCommandInput,
+  AdminSetUserPasswordCommand,
+  CognitoIdentityProviderClient,
+  AdminGetUserCommand
+} from '@aws-sdk/client-cognito-identity-provider';
+import type { Auth } from '../../core/domain/auth.model';
+import type { CognitoPort } from '../../core/ports/outbound/auth/cognito.port';
+
+// Helper para Secret Hash quando App Client tem secret
+import crypto from 'crypto';
+import { ErrorCodes } from '../../core/error/enum/error-code.enum';
+import { InternalServerErrorException } from '../../core/error/exception/internal-server-error.exception';
+import CognitoConfig from '../../core/ports/outbound/auth/cognito-config.model';
+import { LoggerPort } from '../../core/ports/outbound/logger/logger.port';
+
+export class CognitoAdapter implements CognitoPort {
+  private client: CognitoIdentityProviderClient;
+  private userPoolId: string;
+  private clientId: string;
+  private clientSecret: string;
+  private defaultPassword: string;
+
+  constructor(config: CognitoConfig, private logger: LoggerPort) {
+    this.client = new CognitoIdentityProviderClient({ region: config.region });
+    this.userPoolId = config.userPoolId;
+    this.clientId = config.clientId;
+    this.clientSecret = config.clientSecret;
+    this.defaultPassword = config.defaultPassword;
+    this.logger = logger;
+
+    this.logger.setContext(CognitoAdapter.name);
+
+    if (!this.userPoolId || !this.clientId) {
+      this.logger.error("Erro na configuração do cognito: COGNITO_USER_POOL_ID e COGNITO_CLIENT_ID não foram fornecidos");
+      throw new InternalServerErrorException(ErrorCodes.INTERNAL_ERROR.code, 'Cognito configuration missing: COGNITO_USER_POOL_ID and COGNITO_CLIENT_ID are required');
+    }
+  }
+
+  // Cria usuário se não existir e retorna tokens
+  async signInOrRegister(email: string, name: string): Promise<Auth> {
+    const exists = await this.userExists(email);
+    if (!exists) {
+      this.logger.log(`Usuário ${email} não existe no cognito, criando...`);
+      await this.adminCreateUser(email, name);
+      await this.setPermanentPassword(email, this.defaultPassword);
+    }
+    this.logger.log(`Usuário ${email} existe no cognito, autenticando...`);
+    return this.adminSignIn(email, this.defaultPassword);
+  }
+
+  private async userExists(email: string): Promise<boolean> {
+    try {
+      this.logger.log(`Verificando se o usuário ${email} existe no cognito...`);
+      // Usa AdminGetUser com Username=email (nosso fluxo cria usuários com Username=email)
+      const cmd = new AdminGetUserCommand({
+        UserPoolId: this.userPoolId,
+        Username: email,
+      });
+      await this.client.send(cmd);
+
+      this.logger.log(`userExists(${email}) -> true`);
+      return true;
+    } catch (err: any) {
+      this.logger.error(`Erro ao verificar se o usuário ${email} existe no cognito: ${err?.name || ''} ${err?.message || ''}`);
+      if (err?.name === 'UserNotFoundException' || err?.code === 'UserNotFoundException' || err?.$metadata?.httpStatusCode === 404) {
+        return false;
+      }
+      // Outros erros (permissões, rede, etc.)
+      throw err;
+    }
+  }
+
+  private async adminCreateUser(email: string, name: string): Promise<void> {
+    const cmd = new AdminCreateUserCommand({
+      UserPoolId: this.userPoolId,
+      Username: email,
+      UserAttributes: [
+        { Name: 'email', Value: email },
+        { Name: 'email_verified', Value: 'true' },
+        { Name: 'name', Value: name },
+      ],
+      MessageAction: 'SUPPRESS', // não enviar e-mail de convite
+    });
+
+    this.logger.log(`Criando usuário ${email} no cognito...`);
+    await this.client.send(cmd);
+  }
+
+  private async setPermanentPassword(email: string, password: string): Promise<void> {
+    const cmd = new AdminSetUserPasswordCommand({
+      UserPoolId: this.userPoolId,
+      Username: email,
+      Password: password,
+      Permanent: true,
+    });
+
+    this.logger.log(`Definindo senha permanente para o usuário ${email} no cognito...`);
+    await this.client.send(cmd);
+  }
+
+  private async adminSignIn(email: string, password: string): Promise<Auth> {
+    const secretHash = this.computeSecretHash(email, this.clientId, this.clientSecret);
+
+    const input: AdminInitiateAuthCommandInput = {
+      AuthFlow: 'ADMIN_NO_SRP_AUTH',
+      UserPoolId: this.userPoolId,
+      ClientId: this.clientId,
+      AuthParameters: {
+        USERNAME: email,
+        PASSWORD: password,
+        SECRET_HASH: secretHash,
+      },
+    };
+
+    const cmd = new AdminInitiateAuthCommand(input);
+
+    try {
+      const res = await this.client.send(cmd);
+      const auth = res.AuthenticationResult;
+      if (!auth || !auth.AccessToken || !auth.IdToken) {
+        this.logger.error("Erro ao autenticar usuário com o cognito: token de acesso, refresh token ou id token não foram fornecidos");
+        throw new InternalServerErrorException(ErrorCodes.INTERNAL_ERROR.code, 'Failed to authenticate with Cognito');
+      }
+
+      this.logger.log(`Usuário ${email} autenticado com sucesso no cognito`);
+      this.logger.debug(`
+          { accessToken: ${auth.AccessToken},
+          refreshToken: ${auth.RefreshToken ?? ''},
+          idToken: ${auth.IdToken},
+          expiresIn: ${auth.ExpiresIn ?? 3600} 
+          tokenType: ${auth.TokenType ?? 'Bearer'} }`);
+      return {
+        accessToken: auth.AccessToken,
+        refreshToken: auth.RefreshToken ?? '',
+        idToken: auth.IdToken,
+        expiresIn: auth.ExpiresIn ?? 3600,
+        tokenType: auth.TokenType ?? 'Bearer',
+      };
+    } catch (err: any) {
+      // Caso o App Client exija secret e não enviamos SECRET_HASH
+      if (err?.name === 'NotAuthorizedException' && /secret/i.test(err?.message || '')) {
+        this.logger.error('App Client do Cognito está configurado com secret, mas SECRET_HASH não foi enviado. Configure COGNITO_CLIENT_SECRET ou use um App Client sem secret.');
+        throw new InternalServerErrorException(
+          ErrorCodes.INTERNAL_ERROR.code,
+          'Cognito Client exige SECRET_HASH. Defina COGNITO_CLIENT_SECRET ou use um App Client sem secret.'
+        );
+      }
+      throw err;
+    }
+  }
+
+  private computeSecretHash(username: string, clientId: string, clientSecret: string): string {
+    if (!clientSecret || clientSecret.trim().length === 0) {
+      this.logger.log(`SECRET_HASH não será enviado: clientSecret ausente para ${username}`);
+      return '';
+    }
+
+    this.logger.log(`Computando secret hash para ${username}...`);
+    this.logger.debug(`
+        clientId: ${clientId},
+        clientSecret: ${clientSecret},
+        username: ${username}`);
+    return crypto
+      .createHmac('sha256', clientSecret)
+      .update(username + clientId)
+      .digest('base64');
+  }
+}
+
+export default CognitoAdapter;
