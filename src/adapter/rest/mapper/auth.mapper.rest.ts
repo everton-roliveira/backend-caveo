@@ -1,17 +1,14 @@
-import { User } from '../../../core/domain/user.model';
-import type UserResponse from '../response/user.response';
+import { Auth } from '../../../core/domain/auth.model';
+import { AuthResponse } from '../response/auth.response';
 
 export class AuthMapperRest {
-  static toUserResponse(u: User): UserResponse {
-    return {
-      id: u.id,
-      name: u.name,
-      email: u.email,
-      role: u.role,
-      isOnboarded: u.isOnboarded,
-      createdAt: u.createdAt?.toISOString(),
-      updatedAt: u.updatedAt?.toISOString(),
-    };
+  static toResponse(auth: Auth): AuthResponse {
+    return AuthResponse.create(
+      auth.idToken,
+      auth.refreshToken,
+      auth.expiresIn,
+      auth.tokenType,
+    )
   }
 }
 

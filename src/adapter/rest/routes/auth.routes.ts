@@ -1,8 +1,10 @@
 import Router from "koa-router";
 import type { AuthController } from "../controllers/auth.controller";
-import { AuthMapperRest } from "../mapper/auth.mapper.rest";
+import AuthMapperRest from "../mapper/auth.mapper.rest";
 import ValidateRequestMiddleware from "../middlewares/validate-request.middleware";
 import AuthSignInRequest from "../request/auth-signin.request";
+import { AuthResponse } from "../response/auth.response";
+import { SuccessResponse } from "../response/success.response";
 import type { RouteModule } from "./route.module";
 
 export class AuthRoutes implements RouteModule {
@@ -19,10 +21,18 @@ export class AuthRoutes implements RouteModule {
   private initializeRoutes() {
     this.router.post("/", new ValidateRequestMiddleware().body(AuthSignInRequest), async (ctx) => {
       await this.controller.signIn(ctx);
-      if (ctx.body && (ctx.body as any).user) {
-        (ctx.body as any).user = AuthMapperRest.toUserResponse((ctx.body as any).user);
+      if (ctx.body && (ctx.body as any).auth) {
+        const { auth } = ctx.body as any;
+        ctx.body = SuccessResponse.create<AuthResponse>(
+          AuthMapperRest.toResponse(auth),
+          this.getMessage(ctx.status),
+        );
       }
     });
+  }
+
+  private getMessage(status: number) {
+    return status === 201 ? 'User created successfully' : 'User signed in successfully';
   }
 
   routes() {

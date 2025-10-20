@@ -1,12 +1,12 @@
 import type { Context } from 'koa';
-import type { UserCreateOrGetUseCasePort } from '../../../core/ports/inbound/usecase/user-create-or-get.usecase.port';
 import { User } from '../../../core/domain/user.model';
+import type { AuthSignInOrRegisterUseCasePort } from '../../../core/ports/inbound/usecase/auth-sign-in-or-register.usecase.port';
 
 export class AuthController {
-    private usecases: UserCreateOrGetUseCasePort;
+    private usecases: AuthSignInOrRegisterUseCasePort;
 
     // Requer injeção via bean do controllers.
-    constructor(usecases: UserCreateOrGetUseCasePort) {
+    constructor(usecases: AuthSignInOrRegisterUseCasePort) {
         this.usecases = usecases;
     }
 
@@ -14,10 +14,11 @@ export class AuthController {
     async signIn(ctx: Context) {
         const dto = (ctx.state as any).dto || (ctx.request as any).body;
         const { email, name } = dto || {};
-        const user = await this.usecases.execute(name, email);
-        // Em desenvolvimento retorno um token fictício (email como token)
+
+        const { user, auth } = await this.usecases.execute(name, email);
         this.setInformationCreatedNow(ctx, user);
-        ctx.body = { user, token: email };
+
+        ctx.body = { auth };
     }
 
     private setInformationCreatedNow(ctx: Context, user: User) {

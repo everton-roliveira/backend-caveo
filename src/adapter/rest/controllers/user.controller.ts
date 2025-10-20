@@ -26,12 +26,6 @@ export class UserController {
         // TODO: até implementar o cognito
         const callerIsAdmin = false;
 
-        if (!this.updateUserAccountUseCase) {
-            ctx.status = 500;
-            ctx.body = { error: 'UPDATE_USECASE_NOT_REGISTERED' };
-            return;
-        }
-
         const updated = await this.updateUserAccountUseCase.execute(id, dto, callerIsAdmin);
         ctx.status = 200;
         ctx.body = { user: updated };
