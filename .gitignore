@@ -19,7 +19,6 @@ Thumbs.db
 
 # Env
 .env
-.env.*
 
 # Coverage
 coverage/
