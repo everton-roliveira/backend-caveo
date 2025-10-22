@@ -6,6 +6,8 @@ import {
   CognitoIdentityProviderClient,
   AdminGetUserCommand,
   AdminAddUserToGroupCommand,
+  AdminUpdateUserAttributesCommand,
+  AdminRemoveUserFromGroupCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import type { Auth } from '../../core/domain/auth.model';
 import type { CognitoPort } from '../../core/ports/outbound/auth/cognito.port';
@@ -16,6 +18,7 @@ import { ErrorCodes } from '../../core/error/enum/error-code.enum';
 import { InternalServerErrorException } from '../../core/error/exception/internal-server-error.exception';
 import CognitoConfig from '../../core/ports/outbound/auth/cognito-config.model';
 import { LoggerPort } from '../../core/ports/outbound/logger/logger.port';
+import { UserRoleEnum } from '../../core/domain/enums/user-role.enum';
 
 export class CognitoAdapter implements CognitoPort {
   private client: CognitoIdentityProviderClient;
@@ -190,6 +193,61 @@ export class CognitoAdapter implements CognitoPort {
       this.logger.error(`Falha ao adicionar usuário ${email} ao grupo '${groupName}': ${err?.name || ''} ${err?.message || ''}`);
       throw new InternalServerErrorException(ErrorCodes.INTERNAL_ERROR.code, `Failed to add ${email} to group '${groupName}'`)
     }
+  }
+
+  async updateUserProfile(email: string, params: { name?: string; role?: UserRoleEnum }): Promise<void> {
+    const { name, role } = params;
+
+    this.logger.log(`Atualizando perfil do usuário ${email} no Cognito...`);
+    if (name) {
+      this.logger.debug(`Atributo 'name' a ser atualizado para ${email}: ${name}`);
+      const cmd = new AdminUpdateUserAttributesCommand({
+        UserPoolId: this.userPoolId,
+        Username: email,
+        UserAttributes: [{ Name: 'name', Value: name }],
+      });
+      this.logger.log(`Atualizando atributo 'name' para ${email} no Cognito...`);
+      await this.client.send(cmd);
+      this.logger.log(`Atributo 'name' atualizado para ${email} no Cognito.`);
+    }
+
+    if (role) {
+      await this.setUserRole(email, role);
+    }
+  }
+
+  private async setUserRole(email: string, role: UserRoleEnum): Promise<void> {
+    const desiredGroup = role;
+    const removeGroup = role === UserRoleEnum.ADMIN ? UserRoleEnum.USER : UserRoleEnum.ADMIN;
+
+    this.logger.log(`Definindo grupo Cognito de ${email}...`);
+
+    // Remove do grupo oposto
+    try {
+      const removeCmd = new AdminRemoveUserFromGroupCommand({
+        UserPoolId: this.userPoolId,
+        Username: email,
+        GroupName: removeGroup,
+      });
+      this.logger.log(`Removendo ${email} do grupo...`);
+      this.logger.debug(`groupName: ${removeGroup} }`);
+      await this.client.send(removeCmd);
+      this.logger.log(`Usuário ${email} removido do grupo`);
+    } catch (err: any) {
+      this.logger.error(`Falha ao remover ${email} do grupo: ${err?.name || ''} ${err?.message || ''}`);
+      throw new InternalServerErrorException(ErrorCodes.INTERNAL_ERROR.code, `Failed to remove ${email} from group`);
+    }
+
+    // Adiciona ao grupo desejado
+    const addCmd = new AdminAddUserToGroupCommand({
+      UserPoolId: this.userPoolId,
+      Username: email,
+      GroupName: desiredGroup,
+    });
+    this.logger.log(`Adicionando ${email} ao grupo...`);
+    this.logger.debug(`groupName: ${desiredGroup} }`);
+    await this.client.send(addCmd);
+    this.logger.log(`Usuário ${email} adicionado ao grupo.`);
   }
 }
 

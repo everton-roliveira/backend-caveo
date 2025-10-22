@@ -9,7 +9,7 @@ import { userRepositoryAdapter } from './beans.repositories';
 
 const userCreateOrGetUseCase = new UserCreateOrGetUseCase(userRepositoryAdapter, consoleLogger);
 const getUserByEmailUseCase = new GetUserByEmailUseCase(userRepositoryAdapter, consoleLogger);
-const updateUserAccountUseCase = new UpdateUserAccountUseCase(userRepositoryAdapter, consoleLogger);
+const updateUserAccountUseCase = new UpdateUserAccountUseCase(userRepositoryAdapter, cognitoAdapter, consoleLogger);
 const getAllUsersUseCase = new GetAllUsersUseCase(userRepositoryAdapter, consoleLogger);
 const authSignInOrRegisterUseCase = new AuthSignInOrRegisterUseCase(cognitoAdapter, userCreateOrGetUseCase, consoleLogger);
 
