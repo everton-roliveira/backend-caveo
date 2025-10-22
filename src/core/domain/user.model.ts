@@ -46,7 +46,7 @@ export class User {
     if (name !== undefined) {
       const nameChanged = name !== this.name;
       updated.name = name;
-      if (!isAdmin && nameChanged) {
+      if (actorEmail === updated.email && nameChanged) {
         updated.isOnboarded = true;
       }
     }
