@@ -1,0 +1,25 @@
+# Ignorar dependências locais e artefatos
+node_modules/
+dist/
+
+# VCS e metadados
+.git/
+.github/
+
+# IDE e editor
+.vscode/
+.idea/
+
+# Logs e cobertura
+logs/
+*.log
+coverage/
+
+# Arquivos diversos e sensíveis
+.env
+*.local
+
+# Outros
+Dockerfile
+docker-compose.yml
+README.md

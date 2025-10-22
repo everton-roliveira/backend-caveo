@@ -18,13 +18,14 @@
   "scripts": {
     "build": "tsc",
     "start": "node dist/main.js",
+    "start:container": "node dist/tools/wait-for-db.js && node dist/tools/run-migrations.js && node dist/tools/seed/index.js && node dist/main.js",
     "dev": "ts-node src/main.ts",
     "dev:hot": "nodemon --watch 'src' --ext ts,js,json --exec 'npx ts-node src/main.ts'",
     "migrate:run": "node scripts/migrate-run.js",
     "migrate:revert": "node scripts/migrate-revert.js",
     "migrate:generate": "node scripts/migrate-generate.js",
     "migrate:generate:helper": "node scripts/migrate-generate.js",
-    "lint": "eslint 'src/**/*.{ts,js}' 'scripts/**/*.{ts,js}' --ext .ts",
+    "lint": "eslint .",
     "seed": "ts-node src/tools/seed/index.ts"
   },
   "dependencies": {
@@ -49,7 +50,7 @@
     "@types/node": "^24.7.2",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
-    "eslint": "^9.37.0",
+    "eslint": "^8.57.1",
     "eslint-import-resolver-typescript": "^4.4.4",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-node": "^11.1.0",

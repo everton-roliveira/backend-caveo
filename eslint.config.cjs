@@ -16,6 +16,7 @@ const prettierPlugin = require('eslint-plugin-prettier');
  * - Overrides para entidades TypeORM e scripts/tools
  */
 module.exports = [
+  { ignores: ['dist/**', 'node_modules/**', '.turbo/**', 'eslint.config.cjs', '.eslintrc.cjs'] },
   js.configs.recommended,
   {
     // Ignorar artefatos de build e dependências
