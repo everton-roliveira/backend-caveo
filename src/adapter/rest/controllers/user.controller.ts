@@ -35,7 +35,10 @@ export class UserController {
     }
 
     async getAllUsers(ctx: Context) {
-        const users = await this.getAllUsersUseCase.execute();
+        const authContext = ctx.state.auth;
+        const role = authContext?.role;
+        
+        const users = await this.getAllUsersUseCase.execute(role);
         ctx.status = 200;
         ctx.body = users;
     }
