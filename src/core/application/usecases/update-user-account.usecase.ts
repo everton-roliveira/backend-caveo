@@ -1,7 +1,5 @@
-import { UserRoleEnum } from '../../domain/enums/user-role.enum';
 import { User } from '../../domain/user.model';
 import { ErrorCodes } from '../../error/enum/error-code.enum';
-import { ForbiddenException } from '../../error/exception/forbidden.exception';
 import { NotFoundException } from '../../error/exception/not-found.exception';
 import type UpdateUserAccountUseCasePort from '../../ports/inbound/usecase/update-user-account.usecase.port';
 import type { LoggerPort } from '../../ports/outbound/logger/logger.port';

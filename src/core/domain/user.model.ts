@@ -38,46 +38,46 @@ export class User {
   update(patch: Partial<User>, actorEmail: string, role: string): User {
     const updated = new User({ ...this });
 
-    // Autoriza a atualização da conta
     this.authorizeAccountUpdate(updated.id || '', updated.email, actorEmail, role);
 
-    // Usuário ADMIN pode alterar nome e role
-    if (role === UserRoleEnum.ADMIN) {
-      if (typeof patch.name === 'string' && patch.name.trim() !== '') {
-        updated.name = patch.name.trim();
-      }
+    const isAdmin = role === UserRoleEnum.ADMIN;
 
-      if (patch.role) {
-        updated.role = patch.role;
+    const name = this.normalizeName(patch.name);
+    if (name !== undefined) {
+      const nameChanged = name !== this.name;
+      updated.name = name;
+      if (!isAdmin && nameChanged) {
+        updated.isOnboarded = true;
       }
-    } else {
-      // Usuário comum não pode mudar role
-      if (patch.role && patch.role !== this.role) {
-        throw new ForbiddenException(
-          ErrorCodes.NOT_PERMISSIONED.code,
-          ErrorCodes.NOT_PERMISSIONED.message,
-          [{
-            field: 'role',
-            value: patch.role,
-            message: `User cannot change role from ${this.role} to ${patch.role}`,
-          }]
-        );
-      }
+    }
 
-      // Usuário comum pode alterar apenas o nome
-      if (typeof patch.name === 'string' && patch.name.trim() !== '') {
-        const nameChanged = patch.name.trim() !== this.name;
-        updated.name = patch.name.trim();
-
-        // Se alterou o nome, marca isOnboarded como true
-        if (nameChanged) {
-          updated.isOnboarded = true;
-        }
-      }
+    if (!isAdmin) {
+      this.assertRoleUnchanged(patch.role);
+    } else if (patch.role) {
+      updated.role = patch.role;
     }
 
     updated.updatedAt = new Date();
     return updated;
+  }
+
+  private normalizeName(name?: string): string | undefined {
+    if (typeof name !== 'string') return undefined;
+    const trimmed = name.trim();
+    return trimmed === '' ? undefined : trimmed;
+  }
+
+  private assertRoleUnchanged(patchRole?: UserRoleEnum): void {
+    if (!patchRole || patchRole === this.role) return;
+    throw new ForbiddenException(
+      ErrorCodes.NOT_PERMISSIONED.code,
+      ErrorCodes.NOT_PERMISSIONED.message,
+      [{
+        field: 'role',
+        value: patchRole,
+        message: `User cannot change role from ${this.role} to ${patchRole}`,
+      }]
+    );
   }
 
   private authorizeAccountUpdate(
