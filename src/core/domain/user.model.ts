@@ -35,11 +35,14 @@ export class User {
     });
   }
 
-  update(patch: Partial<User>, callerIsAdmin: boolean): User {
+  update(patch: Partial<User>, actorEmail: string, role: string): User {
     const updated = new User({ ...this });
 
+    // Autoriza a atualização da conta
+    this.authorizeAccountUpdate(updated.id || '', updated.email, actorEmail, role);
+
     // Usuário ADMIN pode alterar nome e role
-    if (callerIsAdmin) {
+    if (role === UserRoleEnum.ADMIN) {
       if (typeof patch.name === 'string' && patch.name.trim() !== '') {
         updated.name = patch.name.trim();
       }
@@ -75,5 +78,24 @@ export class User {
 
     updated.updatedAt = new Date();
     return updated;
+  }
+
+  private authorizeAccountUpdate(
+    id: string,
+    existingEmail: string,
+    actorEmail: string,
+    role: string,
+  ): void {
+    if (existingEmail !== actorEmail && role !== UserRoleEnum.ADMIN) {
+      throw new ForbiddenException(
+        ErrorCodes.NOT_PERMISSIONED.code,
+        ErrorCodes.NOT_PERMISSIONED.message,
+        [{
+          field: 'id',
+          value: id,
+          message: `User with id ${id} does not belong to email ${actorEmail}`,
+        }],
+      );
+    }
   }
 }

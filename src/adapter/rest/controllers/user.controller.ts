@@ -1,19 +1,21 @@
 import type { Context } from 'koa';
 import GetAllUsersUseCasePort from '../../../core/ports/inbound/usecase/get-all-users.usecase.port';
-import type GetUserByIdUseCasePort from '../../../core/ports/inbound/usecase/get-user-by-id.usecase.port';
+import GetUserByEmailUseCasePort from '../../../core/ports/inbound/usecase/get-user-by-email.usecase.port';
 import type UpdateUserAccountUseCasePort from '../../../core/ports/inbound/usecase/update-user-account.usecase.port';
 
 export class UserController {
     constructor(
-        private getUserByIdUseCase: GetUserByIdUseCasePort,
+        private getUserByEmailUseCase: GetUserByEmailUseCasePort,
         private updateUserAccountUseCase: UpdateUserAccountUseCasePort,
         private getAllUsersUseCase: GetAllUsersUseCasePort
     ) { }
 
-    // obter id via params (GET /users/me/:id)
+    // obter id via token JWT (GET /users/me)
     async me(ctx: Context) {
-        const { id } = (ctx.params as any) || {};
-        const user = await this.getUserByIdUseCase.execute(id);
+        const authContext = ctx.state.auth;
+        const email = authContext?.email;
+
+        const user = await this.getUserByEmailUseCase.execute(email);
         ctx.status = 200;
         ctx.body = { user };
     }
@@ -22,11 +24,12 @@ export class UserController {
     async editAccount(ctx: Context) {
         const { id } = (ctx.params as any) || {};
         const dto = (ctx.request as any).body || {};
+        const authContext = ctx.state.auth;
+        const role = authContext?.role;
+        const email = authContext?.email;
 
-        // TODO: até implementar o cognito
-        const callerIsAdmin = false;
+        const updated = await this.updateUserAccountUseCase.execute(id, email, dto, role);
 
-        const updated = await this.updateUserAccountUseCase.execute(id, dto, callerIsAdmin);
         ctx.status = 200;
         ctx.body = { user: updated };
     }

@@ -1,10 +1,13 @@
-import type UserRepositoryPort from '../../ports/outbound/repository/user.repository.port';
-import type { LoggerPort } from '../../ports/outbound/logger/logger.port';
-import { NotFoundException } from '../../error/exception/not-found.exception';
+import { UserRoleEnum } from '../../domain/enums/user-role.enum';
 import { User } from '../../domain/user.model';
 import { ErrorCodes } from '../../error/enum/error-code.enum';
+import { ForbiddenException } from '../../error/exception/forbidden.exception';
+import { NotFoundException } from '../../error/exception/not-found.exception';
+import type UpdateUserAccountUseCasePort from '../../ports/inbound/usecase/update-user-account.usecase.port';
+import type { LoggerPort } from '../../ports/outbound/logger/logger.port';
+import type UserRepositoryPort from '../../ports/outbound/repository/user.repository.port';
 
-export default class UpdateUserAccountUseCase {
+export default class UpdateUserAccountUseCase implements UpdateUserAccountUseCasePort {
   constructor(
     private readonly userRepository: UserRepositoryPort,
     private readonly logger: LoggerPort,
@@ -14,7 +17,7 @@ export default class UpdateUserAccountUseCase {
     this.logger.setContext(UpdateUserAccountUseCase.name);
   }
 
-  async execute(id: string, patch: Partial<User>, callerIsAdmin = false) {
+  async execute(id: string, email: string, patch: Partial<User>, role: string) {
     this.logger.debug(`Buscar usuario com id=${id}`);
     const existing = await this.userRepository.findById(id);
     if (!existing) {
@@ -31,7 +34,7 @@ export default class UpdateUserAccountUseCase {
     }
 
     const user = new User(existing);
-    const updatedUser = user.update(patch, callerIsAdmin);
+    const updatedUser = user.update(patch, email, role);
 
     this.logger.log(`Updating user ${id}`);
     return await this.userRepository.update(id, updatedUser);

@@ -20,11 +20,11 @@ export class UserRoutes implements RouteModule {
   }
 
   private initializeRoutes() {
-    // GET /users/me/:id
-    this.router.get('/me/:id', new ValidateRequestMiddleware().params(IdParamRequest), async (ctx) => {
+    // GET /users/me
+    this.router.get('/me', async (ctx) => {
       await this.controller.me(ctx);
       if (ctx.body && (ctx.body as any).user) {
-        (ctx.body as any).user = SuccessResponse.create<UserResponse>(
+        ctx.body = SuccessResponse.create<UserResponse>(
           UserMapperRest.toResponse((ctx.body as any).user),
           "Get user successfully",
         );
@@ -35,7 +35,7 @@ export class UserRoutes implements RouteModule {
     this.router.patch('/edit-account/:id', new ValidateRequestMiddleware().params(IdParamRequest), new ValidateRequestMiddleware().body(EditAccountRequest), async (ctx) => {
       await this.controller.editAccount(ctx);
       if (ctx.body && (ctx.body as any).user) {
-        (ctx.body as any).user = SuccessResponse.create<UserResponse>(
+        ctx.body = SuccessResponse.create<UserResponse>(
           UserMapperRest.toResponse((ctx.body as any).user),
           "Edit account successfully",
         );
@@ -46,7 +46,7 @@ export class UserRoutes implements RouteModule {
     this.router.get('/', async (ctx) => {
       await this.controller.getAllUsers(ctx);
       if (ctx.body && Array.isArray(ctx.body)) {
-        const usersResponse: UserResponse[] = ctx.body.map((user: User) => 
+        const usersResponse: UserResponse[] = ctx.body.map((user: User) =>
           UserMapperRest.toResponse(user)
         );
         ctx.body = SuccessResponse.create<UserResponse[]>(

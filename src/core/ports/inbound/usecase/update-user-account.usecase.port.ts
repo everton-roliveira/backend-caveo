@@ -1,5 +1,5 @@
 import { User } from '../../../domain/user.model';
 
 export default interface UpdateUserAccountUseCasePort {
-  execute(id: string, patch: Partial<User>, callerIsAdmin?: boolean): Promise<User>;
+  execute(id: string, email: string, patch: Partial<User>, role: string): Promise<User>;
 }
