@@ -26,16 +26,11 @@ export class AuthenticationMiddleware {
         throw new AuthenticationException(ErrorCodes.UNAUTHORIZED.code, 'Missing Bearer token');
       }
 
-      try {
-        this.logger.log('Validando token...');
-        const authContext = await this.jwtValidator.validateToken(token);
-        this.logger.debug(`Auth context: ${JSON.stringify(authContext)}`);
-        ctx.state.auth = authContext;
-        await next();
-      } catch (err) {
-        this.logger.error(`Error validating token: ${err}`);
-        throw new AuthenticationException(ErrorCodes.UNAUTHORIZED.code, 'Invalid or expired token');
-      }
+      this.logger.log('Validando token...');
+      const authContext = await this.jwtValidator.validateToken(token);
+      this.logger.debug(`Auth context: ${JSON.stringify(authContext)}`);
+      ctx.state.auth = authContext;
+      await next();
     };
   }
 }

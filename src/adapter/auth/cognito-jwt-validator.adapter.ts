@@ -2,11 +2,11 @@ import jwt, { JwtHeader, VerifyOptions } from 'jsonwebtoken';
 import jwksClient from 'jwks-rsa';
 import { AuthContext } from '../../core/domain/auth/auth-context.model';
 import { JwtClaims } from '../../core/domain/auth/jwt-claims.model';
-import { JwtValidatorPort } from '../../core/ports/outbound/auth/jwt-validator.port';
-import { CognitoJwtConfig } from './cognito-jwt-config.model';
-import { AuthenticationException } from '../../core/error/exception/authentication.exception';
 import { ErrorCodes } from '../../core/error/enum/error-code.enum';
+import { AuthenticationException } from '../../core/error/exception/authentication.exception';
+import { JwtValidatorPort } from '../../core/ports/outbound/auth/jwt-validator.port';
 import { LoggerPort } from '../../core/ports/outbound/logger/logger.port';
+import { CognitoJwtConfig } from './cognito-jwt-config.model';
 
 export class CognitoJwtValidatorAdapter implements JwtValidatorPort {
   private readonly iss: string;
