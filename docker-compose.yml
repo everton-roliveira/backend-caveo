@@ -16,6 +16,49 @@ services:
     networks:
       - caveo_net
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: caveo_api
+    restart: always
+    env_file:
+      - .env
+    environment:
+      # APP
+      NODE_ENV: production
+      DB_HOST: db
+      PORT: 3000
+      JWT_SECRET: ${JWT_SECRET}
+      # Seed admin
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME}
+      
+      # cognito
+      COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
+      COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}
+      COGNITO_REGION: ${COGNITO_REGION}
+      COGNITO_CLIENT_SECRET: ${COGNITO_CLIENT_SECRET}
+      COGNITO_DEFAULT_PASSWORD: ${COGNITO_DEFAULT_PASSWORD}
+      COGNITO_REDIRECT_URI: ${COGNITO_REDIRECT_URI}
+      COGNITO_TOKEN_USE: ${COGNITO_TOKEN_USE}
+      COGNITO_DEFAULT_GROUP: ${COGNITO_DEFAULT_GROUP}
+
+      # AWS
+      AWS_REGION: ${AWS_REGION}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_SDK_LOAD_CONFIG: 1
+    volumes:
+      - ${HOME}/.aws:/root/.aws:ro
+    ports:
+      - '3000:3000'
+    depends_on:
+      - db
+    networks:
+      - caveo_net
+    command: npm run start:container
+
 volumes:
   db_data:
 
