@@ -1,0 +1,123 @@
+{
+	"info": {
+		"_postman_id": "8fe49e76-f429-46c7-a056-785b3b15f319",
+		"name": "caveo",
+		"description": "- A **Caveo API** é uma API em Node.js + Koa + TypeScript, estruturada em **Arquitetura Hexagonal**, com autenticação/autorização via AWS Cognito e persistência de usuários em PostgreSQL.\n    \n- A collection organiza chamadas para:\n    \n    - Auth: autenticar ou registrar o usuário via `POST /auth` , retornando tokens JWT.\n        \n    - Users (protegido):\n        \n        - consultar dados do usuário logado ( `GET /users/me` ),\n            \n        - listar (`GET /users`)\n            \n        - editar conta ( `PATCH /users/edit-account/:id` ).\n            \n- Boas práticas adotadas incluem separação de camadas ( **core** para domínio e casos de uso, **adapter/rest** para **rotas/controllers**), l**int/formatting**, validação de entrada e respostas padronizadas.\n    \n\n**Base URL e Variáveis**\n\n- Use a variável `{{baseUrl}}` para o host, por exemplo:\n    \n    - Local: [http://localhost:3000](http://localhost:3000)\n        \n    - Container: [http://localhost:3000](http://localhost:3000) (via docker compose up -d )\n        \n- Variáveis da collection:\n    \n    - `baseUrl` — URL base da API.\n        \n    - `token` — Token JWT para rotas protegidas (preenchido automaticamente após login).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "31790684",
+		"_collection_link": "https://pet-alcance-team.postman.co/workspace/Minha~adc97f00-f823-4ec4-a71b-1d1c3a6f62c8/collection/31790684-8fe49e76-f429-46c7-a056-785b3b15f319?action=share&source=collection_link&creator=31790684"
+	},
+	"item": [
+		{
+			"name": "auth",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const response = pm.response.json();",
+							"",
+							"// Check if the response status code is 200 or 201",
+							"pm.test(\"Status code is 200 or 201\", function () {",
+							"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+							"});",
+							"",
+							"// Extract token and set it to environment variable",
+							"const idToken = response.data.idToken;",
+							"pm.environment.set(\"token\", idToken);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"user@email.com\",\n    \"name\": \"User Comum\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": "{{baseUrl}}/auth",
+				"description": "- Quando a API sobe via container, o seed cria/garante um usuário admin com o e-mail definido em `SEED_ADMIN_EMAIL` (por padrão, [admin@email.com](https://mailto:admin@email.com) ).\n    \n- Para autenticar no Postman, envie POST `{{baseUrl}}/auth` com:\n    \n- Body (JSON): `{ \"email\": \"`[<code>admin@email.com</code>](https://mailto:admin@email.com)`\", \"name\": \"Admin\" }`\n    \n- A API retorna tokens ( idToken , refreshToken , expiresIn , tokenType ).\n    \n- Já existe um script que preenche a variavel `token` com o `idToken` retornado da api:\n    \n    - Header: Authorization: `Bearer {{token}}`\n        \n- Status de resposta:\n    \n    - 201 — “User created successfully” (se o usuário foi criado agora)\n        \n    - 200 — “User signed in successfully” (se já existia)"
+			},
+			"response": []
+		},
+		{
+			"name": "me",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{token}}"
+					}
+				},
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/users/me"
+			},
+			"response": []
+		},
+		{
+			"name": "edit account",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{token}}"
+					}
+				},
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"User Comum Editado\",\n    \"role\": \"admin\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseUrl}}/users/edit-account/:id",
+					"host": [
+						"{{baseUrl}}"
+					],
+					"path": [
+						"users",
+						"edit-account",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "18777eab-224c-438a-b5d0-042fb6a35078"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "users",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": {
+						"token": "{{token}}"
+					}
+				},
+				"method": "GET",
+				"header": [],
+				"url": "{{baseUrl}}/users"
+			},
+			"response": []
+		}
+	]
+}

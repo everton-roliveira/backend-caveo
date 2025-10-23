@@ -101,7 +101,10 @@ Ambiente (.env):
 - Ambiente Docker
 
 ## 📚 Documentação
-- Documentação das rotas via Swagger ou Postman (em breve)
+- Postman (arquivos na pasta `doc/` na raiz do projeto):
+  - `doc/caveo.postman_environment.json` — Ambiente com variáveis da collection (ex.: `baseUrl`, `idToken`, `email`, `name`). Importe este arquivo em Postman em Environments.
+  - `doc/caveo.postman_collection.json` — Collection "caveo" com solicitações para `Auth` e `Users`. Importe este arquivo em Postman em Collections.
+- Após importar, ajuste `{{baseUrl}}` conforme seu ambiente (local ou container) e autentique em `POST /auth` para preencher `{{idToken}}`.
 
 ## 💡 Diferenciais
 - Arquitetura Hexagonal, separando domínios (`core`) de interfaces/adapters (`src/adapter`)
