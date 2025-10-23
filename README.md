@@ -20,25 +20,138 @@ Este projeto é uma API robusta para autenticação, autorização e gestão de 
 
 ```
 backend-caveo/
+.
+├── doc
+│   ├── caveo.postman_collection.json
+│   └── caveo.postman_environment.json
 ├── docker-compose.yml
+├── Dockerfile
+├── eslint.config.cjs
+├── nodemon.json
+├── package-lock.json
 ├── package.json
-├── tsconfig.json
-├── .env
-├── src/
-│   ├── adapter/
-│   │   ├── config/
-│   │   ├── logger/
-│   │   ├── persistence/
-│   │   ├── auth/
-│   │   └── rest/
-│   ├── core/
-│   │   ├── domain/
-│   │   ├── application/
-│   │   ├── error/
-│   │   ├── ports/
-│   │   └── validation/
-│   └── tools/
-└── main.ts
+├── README.md
+├── scripts
+│   ├── migrate-generate.js
+│   ├── migrate-revert.js
+│   └── migrate-run.js
+├── src
+│   ├── adapter
+│   │   ├── auth
+│   │   │   ├── cognito-jwt-config.model.ts
+│   │   │   ├── cognito-jwt-validator.adapter.ts
+│   │   │   └── cognito.adapter.ts
+│   │   ├── config
+│   │   │   ├── app.ts
+│   │   │   ├── beans.adapters.ts
+│   │   │   ├── beans.controllers.ts
+│   │   │   ├── beans.middlewares.ts
+│   │   │   ├── beans.repositories.ts
+│   │   │   ├── beans.routes.ts
+│   │   │   ├── beans.usecases.ts
+│   │   │   ├── data-source.ts
+│   │   │   └── koa-loader.ts
+│   │   ├── logger
+│   │   │   └── console-logger.adapter.ts
+│   │   ├── persistence
+│   │   │   ├── entity
+│   │   │   │   ├── enum
+│   │   │   │   │   └── user-role.enum.ts
+│   │   │   │   └── user.entity.ts
+│   │   │   ├── mapper
+│   │   │   │   └── user.mapper.repository.ts
+│   │   │   ├── migration
+│   │   │   │   └── 1680000000000-CreateUsersTable.ts
+│   │   │   └── user.repository.adapter.ts
+│   │   └── rest
+│   │       ├── controllers
+│   │       │   ├── auth.controller.ts
+│   │       │   └── user.controller.ts
+│   │       ├── decorators
+│   │       │   └── validation-tips.decorator.ts
+│   │       ├── mapper
+│   │       │   ├── auth.mapper.rest.ts
+│   │       │   └── user.mapper.rest.ts
+│   │       ├── middlewares
+│   │       │   ├── authentication.middleware.ts
+│   │       │   ├── http-exception.middleware.ts
+│   │       │   └── validate-request.middleware.ts
+│   │       ├── request
+│   │       │   ├── auth-signin.request.ts
+│   │       │   ├── edit-account.request.ts
+│   │       │   └── id.param.request.ts
+│   │       ├── response
+│   │       │   ├── auth.response.ts
+│   │       │   ├── success.response.ts
+│   │       │   └── user.response.ts
+│   │       └── routes
+│   │           ├── auth.routes.ts
+│   │           ├── index.ts
+│   │           ├── route.module.ts
+│   │           └── user.routes.ts
+│   ├── core
+│   │   ├── application
+│   │   │   └── usecases
+│   │   │       ├── auth-sign-in-or-register.usecase.ts
+│   │   │       ├── get-all-users.usecase.ts
+│   │   │       ├── get-user-by-email.usecase.ts
+│   │   │       ├── get-user-by-id.usecase.ts
+│   │   │       ├── update-user-account.usecase.ts
+│   │   │       └── user-create-or-get.usecase.ts
+│   │   ├── domain
+│   │   │   ├── auth
+│   │   │   │   ├── auth-context.model.ts
+│   │   │   │   └── jwt-claims.model.ts
+│   │   │   ├── auth-sign-in-or-egister.model.ts
+│   │   │   ├── auth.model.ts
+│   │   │   ├── enums
+│   │   │   │   └── user-role.enum.ts
+│   │   │   └── user.model.ts
+│   │   ├── error
+│   │   │   ├── enum
+│   │   │   │   └── error-code.enum.ts
+│   │   │   ├── exception
+│   │   │   │   ├── authentication.exception.ts
+│   │   │   │   ├── base-detail.exception.ts
+│   │   │   │   ├── base-domain.exception.ts
+│   │   │   │   ├── forbidden.exception.ts
+│   │   │   │   ├── internal-server-error.exception.ts
+│   │   │   │   ├── not-found.exception.ts
+│   │   │   │   └── unprocessable-entity.exception.ts
+│   │   │   ├── factory
+│   │   │   │   └── validation-exception.factory.ts
+│   │   │   └── model
+│   │   │       ├── domain-error.model.ts
+│   │   │       └── error-detail.model.ts
+│   │   ├── ports
+│   │   │   ├── inbound
+│   │   │   │   └── usecase
+│   │   │   │       ├── auth-sign-in-or-register.usecase.port.ts
+│   │   │   │       ├── get-all-users.usecase.port.ts
+│   │   │   │       ├── get-user-by-email.usecase.port.ts
+│   │   │   │       ├── get-user-by-id.usecase.port.ts
+│   │   │   │       ├── update-user-account.usecase.port.ts
+│   │   │   │       └── user-create-or-get.usecase.port.ts
+│   │   │   └── outbound
+│   │   │       ├── auth
+│   │   │       │   ├── cognito-config.model.ts
+│   │   │       │   ├── cognito.port.ts
+│   │   │       │   └── jwt-validator.port.ts
+│   │   │       ├── logger
+│   │   │       │   └── logger.port.ts
+│   │   │       └── repository
+│   │   │           └── user.repository.port.ts
+│   │   └── validation
+│   ├── main.ts
+│   └── tools
+│       ├── run-migrations.ts
+│       └── seed
+│           └── index.ts
+├── tsconfig.build.json
+├── tsconfig.eslint.json
+└── tsconfig.json
+
+42 directories, 88 files
 ```
 
 ## ⚙️ Como rodar o projeto
@@ -115,4 +228,4 @@ Ambiente (.env):
 
 ---
 
-> Feito por Everton Robeto de Oliveira
+> Feito por Everton Robeto de Oliveira <ever.robertodeoliveira@gmail.com>
