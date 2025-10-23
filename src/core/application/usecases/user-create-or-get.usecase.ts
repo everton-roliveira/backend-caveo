@@ -24,6 +24,7 @@ export class UserCreateOrGetUseCase implements UserCreateOrGetUseCasePort {
     const newUser = User.create(name, email);
     const created = await this.repo.create(newUser);
 
+    created.isCreatedNow = true;
     this.logger.log(`User criado: ${created.email}`);
     this.logger.debug(`User criado: ${JSON.stringify(created)}`);
 
